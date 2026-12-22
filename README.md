@@ -8,6 +8,8 @@
 [![Python](https://img.shields.io/pypi/pyversions/scaffold-forge)](https://pypi.org/project/scaffold-forge/)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+![Demo de scaffold / scaffold demo](https://raw.githubusercontent.com/IgnacioSZ1904/scaffold-cli/main/docs/demo.gif)
+
 [Español](#español) · [English](#english)
 
 ---
