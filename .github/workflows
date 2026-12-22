@@ -1,0 +1,83 @@
+name: release
+ 
+# Se lanza al subir un tag con forma de versión, p. ej. v0.1.0
+on:
+  push:
+    tags: ["v*"]
+ 
+jobs:
+  build:
+    name: Construir el paquete
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código (con historial y tags)
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # setuptools-scm necesita los tags para calcular la versión
+ 
+      - name: Instalar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+ 
+      - name: Construir sdist y wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check dist/*
+ 
+      - name: Guardar dist/ para los siguientes jobs
+        uses: actions/upload-artifact@v5
+        with:
+          name: dist
+          path: dist/
+ 
+  testpypi:
+    name: Publicar en TestPyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write  # permite pedir el token OIDC (Trusted Publishing)
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
+ 
+  pypi:
+    name: Publicar en PyPI
+    needs: testpypi
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+ 
+  github-release:
+    name: Crear la release en GitHub
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # para crear la release
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: dist
+          path: dist/
+      - name: Crear release con los archivos de dist/
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*
+          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+ 

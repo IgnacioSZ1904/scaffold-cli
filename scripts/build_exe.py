@@ -28,6 +28,8 @@ PyInstaller.__main__.run(
         f"--add-data={PACKAGE / 'templates'}{os.pathsep}scaffold/templates",
         # Rich carga algunos módulos de forma dinámica; así PyInstaller los incluye.
         "--collect-submodules=rich",
+        # __version__ se lee de los metadatos del paquete: hay que copiarlos al .exe.
+        "--copy-metadata=scaffold-forge",
         f"--distpath={ROOT / 'dist'}",
         f"--workpath={ROOT / 'build'}",
         f"--specpath={ROOT / 'build'}",
