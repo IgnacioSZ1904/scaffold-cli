@@ -113,7 +113,7 @@ Cada capa sabe solo lo que necesita: `generator.py` nunca imprime, los comandos 
 
 ### Licencia
 
-[MIT](LICENSE)
+[MIT](https://github.com/IgnacioSZ1904/scaffold-cli/blob/main/LICENSE)
 
 ---
 
@@ -219,4 +219,4 @@ Each layer only knows what it needs to: `generator.py` never prints, the command
 
 ### License
 
-[MIT](LICENSE)
+[MIT](https://github.com/IgnacioSZ1904/scaffold-cli/blob/main/LICENSE)

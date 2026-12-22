@@ -1,20 +1,37 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=77", "setuptools-scm>=9"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "scaffold-cli"
-version = "0.1.0"
+name = "scaffold-forge"
+dynamic = ["version"]  # la calcula setuptools-scm a partir del tag de git
 description = "Genera el esqueleto de un proyecto con un solo comando."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
+keywords = ["scaffold", "cli", "template", "project-generator", "boilerplate"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Code Generators",
+]
 dependencies = [
     "prompt-toolkit>=3.0",
     "questionary>=2.1",
     "rich>=15.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/IgnacioSZ1904/scaffold-cli"
+Issues = "https://github.com/IgnacioSZ1904/scaffold-cli/issues"
 
 [project.scripts]
 scaffold = "scaffold.cli:main"
@@ -33,6 +50,9 @@ extend-exclude = ["src/scaffold/templates"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+
+# Sección vacía = activa setuptools-scm con su configuración por defecto.
+[tool.setuptools_scm]
 
 [tool.setuptools.package-data]
 scaffold = ["templates/**/*", "templates/**/.*"]
