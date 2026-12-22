@@ -4,7 +4,8 @@
 **EN** · Generate a ready-to-code project skeleton with one command.
 
 [![tests](https://github.com/IgnacioSZ1904/scaffold-cli/actions/workflows/tests.yml/badge.svg)](https://github.com/IgnacioSZ1904/scaffold-cli/actions/workflows/tests.yml)
-![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+[![PyPI](https://img.shields.io/pypi/v/scaffold-forge)](https://pypi.org/project/scaffold-forge/)
+[![Python](https://img.shields.io/pypi/pyversions/scaffold-forge)](https://pypi.org/project/scaffold-forge/)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 [Español](#español) · [English](#english)
@@ -41,10 +42,31 @@ scaffold new mi-api -t python-fastapi --git
 | `pytest` + GitHub Actions | 76 tests en Linux y Windows, con Python 3.11 y 3.14 |
 | `ruff` | Linter y formateador, obligatorios en la CI |
 | `setuptools` + layout `src/` | Los tests se ejecutan contra el paquete instalado, lo que detecta pronto los errores de empaquetado |
+| `setuptools-scm` + Trusted Publishing | La versión sale del tag de git y la CI publica en PyPI sin guardar ningún token |
 
-### Cómo ejecutarlo
+### Instalación
 
-Requiere Python 3.11 o superior.
+Requiere Python 3.11 o superior. El paquete se llama `scaffold-forge` y el comando, `scaffold`.
+
+```bash
+python -m pip install scaffold-forge
+# o, aislado en su propio entorno:
+pipx install scaffold-forge
+```
+
+Uso:
+
+```bash
+scaffold                     # consola propia
+scaffold list                # plantillas disponibles
+scaffold new                 # modo interactivo
+scaffold new mi-api -t go -o ../proyectos --git
+scaffold new mi-api --dry-run
+```
+
+Si Windows bloquea `scaffold.exe` (ejecutable sin firmar), usa `python -m scaffold ...`.
+
+### Desarrollo
 
 ```bash
 git clone https://github.com/IgnacioSZ1904/scaffold-cli.git
@@ -54,18 +76,6 @@ python -m venv .venv
 python -m pip install --upgrade pip   # --group necesita pip >= 25.1
 python -m pip install -e . --group dev
 ```
-
-Uso:
-
-```bash
-python -m scaffold                     # consola propia
-python -m scaffold list                # plantillas disponibles
-python -m scaffold new                 # modo interactivo
-python -m scaffold new mi-api -t go -o ../proyectos --git
-python -m scaffold new mi-api --dry-run
-```
-
-Desarrollo:
 
 ```bash
 python -m pytest
@@ -103,11 +113,11 @@ Cada capa sabe solo lo que necesita: `generator.py` nunca imprime, los comandos 
 - **Validación estricta de las plantillas.** El generador usa `safe_substitute` para que un `$` literal en una plantilla no lo rompa, pero eso ocultaría erratas como `$projet_name`. Un test parametrizado aplica `substitute()`, la versión estricta, a todos los archivos de cada plantilla, y así una errata hace fallar la CI. Los `$` literales se escriben como `$$`.
 - **Las plantillas son datos del paquete.** No son código Python, así que se declaran en `pyproject.toml` (incluidos archivos ocultos como `.gitignore`), se leen con `importlib.resources` y se añaden explícitamente al build de PyInstaller.
 - **Tests que también pasan en la CI.** Los tests de git pasaban en mi equipo, pero habrían fallado en la CI, donde git no tiene `user.name`. Ahora aíslan la configuración de git con variables de entorno.
+- **Releases automáticos.** Un `git push` de un tag `vX.Y.Z` lanza un workflow que construye el paquete, lo publica primero en TestPyPI y, tras mi aprobación, en PyPI, y crea la release en GitHub. La autenticación usa Trusted Publishing (OIDC): GitHub emite un token temporal firmado y PyPI lo verifica, así que no hay credenciales que se puedan filtrar.
 - **Limitaciones de Windows.** Mi equipo bloquea los ejecutables sin firmar, lo que afectaba a `pip.exe` y al `.exe` generado. Por eso la documentación usa `python -m ...` en todos los comandos.
 
 ### Próximos pasos
 
-- [ ] Publicar en PyPI con releases automáticos desde GitHub Actions
 - [ ] Plantillas definidas por el usuario desde una carpeta local (p. ej. `~/.scaffold/templates`)
 - [ ] Variable `--author` leída de `git config`
 
@@ -147,10 +157,31 @@ scaffold new my-api -t python-fastapi --git
 | `pytest` + GitHub Actions | 76 tests on Linux and Windows, Python 3.11 and 3.14 |
 | `ruff` | Linting and formatting, enforced in CI |
 | `setuptools` + `src/` layout | Tests run against the installed package, which catches packaging errors early |
+| `setuptools-scm` + Trusted Publishing | The version comes from the git tag and CI publishes to PyPI without storing any token |
 
-### Getting started
+### Installation
 
-Requires Python 3.11+.
+Requires Python 3.11+. The package is `scaffold-forge`; the command is `scaffold`.
+
+```bash
+python -m pip install scaffold-forge
+# or, isolated in its own environment:
+pipx install scaffold-forge
+```
+
+Usage:
+
+```bash
+scaffold                     # built-in console
+scaffold list                # available templates
+scaffold new                 # interactive mode
+scaffold new my-api -t go -o ../projects --git
+scaffold new my-api --dry-run
+```
+
+If Windows blocks `scaffold.exe` (unsigned executable), use `python -m scaffold ...`.
+
+### Development
 
 ```bash
 git clone https://github.com/IgnacioSZ1904/scaffold-cli.git
@@ -160,18 +191,6 @@ python -m venv .venv
 python -m pip install --upgrade pip   # --group needs pip >= 25.1
 python -m pip install -e . --group dev
 ```
-
-Usage:
-
-```bash
-python -m scaffold                     # built-in console
-python -m scaffold list                # available templates
-python -m scaffold new                 # interactive mode
-python -m scaffold new my-api -t go -o ../projects --git
-python -m scaffold new my-api --dry-run
-```
-
-Development:
 
 ```bash
 python -m pytest
@@ -209,11 +228,11 @@ Each layer only knows what it needs to: `generator.py` never prints, the command
 - **Strict validation of templates.** The generator uses `safe_substitute` so that a literal `$` in a template does not crash it, but that would hide typos like `$projet_name`. A parametrized test runs the strict `substitute()` over every template file, so a typo fails CI. Literal dollars are written as `$$`.
 - **Templates are package data.** Templates are not Python code, so they are declared in `pyproject.toml` (including dotfiles like `.gitignore`), read with `importlib.resources` and added explicitly to the PyInstaller build.
 - **Tests that also pass in CI.** The git tests passed on my machine but would have failed in CI, where git has no `user.name`. They now isolate git config with environment variables.
+- **Automated releases.** Pushing a `vX.Y.Z` tag triggers a workflow that builds the package, publishes it to TestPyPI first and then, after my approval, to PyPI, and creates the GitHub release. Authentication uses Trusted Publishing (OIDC): GitHub issues a short-lived signed token that PyPI verifies, so there are no credentials to leak.
 - **Windows constraints.** My machine blocks unsigned executables, which affected `pip.exe` and the generated `.exe`. The docs use `python -m ...` everywhere for that reason.
 
 ### Next steps
 
-- [ ] Publish to PyPI with automated releases from GitHub Actions
 - [ ] User-defined templates from a local folder (e.g. `~/.scaffold/templates`)
 - [ ] `--author` variable read from `git config`
 
