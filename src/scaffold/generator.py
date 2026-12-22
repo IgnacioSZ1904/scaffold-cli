@@ -11,6 +11,8 @@ from string import Template
 
 TEMPLATES = files("scaffold") / "templates"
 METADATA_FILE = "template.toml"
+# Python crea __pycache__ al instalar el paquete con pip: no son parte de la plantilla.
+IGNORED_NAMES = {METADATA_FILE, "__pycache__"}
 DEFAULT_TEMPLATE = "python"
 _VALID_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
 
@@ -113,8 +115,8 @@ def _collect(
     """Recorre `source` recursivamente y añade a `files` cada archivo ya
     sustituido (nombre y contenido). `relative` es la ruta dentro del proyecto."""
     for item in source.iterdir():
-        if item.name == METADATA_FILE:
-            continue  # los metadatos describen la plantilla, no forman parte del proyecto
+        if item.name in IGNORED_NAMES or item.name.endswith(".pyc"):
+            continue  # metadatos y bytecode: no forman parte del proyecto
         target = relative / Template(item.name).safe_substitute(variables)
         if item.is_dir():
             _collect(item, target, variables, files)

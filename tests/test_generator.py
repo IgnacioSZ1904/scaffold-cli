@@ -1,5 +1,6 @@
 """Tests de la lógica de generación (sin pasar por la línea de comandos)."""
 
+from pathlib import Path
 from string import Template
 
 import pytest
@@ -155,3 +156,17 @@ def test_validate_name_accepts_valid_names(name):
 @pytest.mark.parametrize("name", ["", "mi api", "2api", "-api", "api/x", "ñandú"])
 def test_validate_name_rejects_invalid_names(name):
     assert generator.validate_name(name) is not None
+
+
+def test_collect_skips_python_bytecode(tmp_path):
+    # pip compila los .py de las plantillas al instalar: el bytecode no es UTF-8
+    tmp_path.joinpath("main.py").write_text("x = 1\n", encoding="utf-8")
+    cache = tmp_path / "__pycache__"
+    cache.mkdir()
+    cache.joinpath("main.cpython-314.pyc").write_bytes(b"\xf3\r\r\n\xe3\x00")
+    tmp_path.joinpath("old.pyc").write_bytes(b"\xe3\x00")
+
+    files = []
+    generator._collect(tmp_path, Path(), {}, files)
+
+    assert [f.path.as_posix() for f in files] == ["main.py"]
