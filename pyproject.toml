@@ -55,4 +55,9 @@ select = ["E", "W", "F", "I", "B", "UP", "SIM"]
 [tool.setuptools_scm]
 
 [tool.setuptools.package-data]
-scaffold = ["templates/**/*", "templates/**/.*"]
+scaffold = [
+    "templates/**/*",
+    "templates/**/.*",
+    "extras/**/*",
+    "extras/**/.*",
+]

@@ -12,7 +12,7 @@ from rich.table import Table
 from rich.text import Text
 from rich.tree import Tree
 
-from scaffold.generator import PlannedFile, TemplateInfo
+from scaffold.generator import ExtraInfo, PlannedFile, TemplateInfo
 
 # Se crean una vez y se reutilizan. Rich escribe en sys.stdout / sys.stderr
 # en el momento de imprimir, así que los tests pueden capturar la salida.
@@ -76,13 +76,38 @@ def show_templates(templates: list[TemplateInfo]) -> None:
     )
 
 
-def show_plan(files: list[PlannedFile], destination: Path, with_git: bool) -> None:
+def show_extras(extras: list[ExtraInfo]) -> None:
+    """Muestra los extras y qué plantillas admite cada uno."""
+    table = Table(title="Extras (--with)", title_style="bold")
+    table.add_column("Nombre", style="bold")
+    table.add_column("Plantillas")
+    table.add_column("Descripción", style="dim")
+
+    for e in extras:
+        table.add_row(e.name, ", ".join(e.templates), e.description)
+
+    console.print(table)
+    console.print(
+        "Usa: python -m scaffold new <nombre> -t <plantilla> --with docker,ci",
+        style="dim",
+        highlight=False,
+    )
+
+
+def show_plan(
+    files: list[PlannedFile],
+    destination: Path,
+    with_git: bool,
+    extras: list[str] | None = None,
+) -> None:
     """Muestra como árbol de carpetas lo que se crearía (modo --dry-run)."""
     console.print(
         Text.assemble(("[dry-run] ", "bold cyan"), f"Se crearían {len(files)} archivos en:"),
         soft_wrap=True,
     )
     console.print(str(destination), style="bold", soft_wrap=True, highlight=False)
+    if extras:
+        console.print(f"Extras: {', '.join(extras)}", style="cyan", highlight=False)
 
     tree = Tree(Text(destination.name + "/", style="bold blue"))
     branches: dict[Path, Tree] = {Path(): tree}
@@ -102,13 +127,22 @@ def show_plan(files: list[PlannedFile], destination: Path, with_git: bool) -> No
         warning(f"'{destination}' ya existe, la creación real fallaría.")
 
 
-def show_summary(name: str, template: str, destination: Path, with_git: bool) -> None:
+def show_summary(
+    name: str,
+    template: str,
+    destination: Path,
+    with_git: bool,
+    extras: list[str] | None = None,
+) -> None:
     """Muestra un panel final con el resultado y los siguientes pasos."""
     lines = Text()
     lines.append("Proyecto ", style="green")
     lines.append(name, style="bold green")
     lines.append(" creado con la plantilla ", style="green")
     lines.append(template, style="bold")
+    if extras:
+        lines.append(" + ", style="green")
+        lines.append(", ".join(extras), style="bold")
     lines.append(f"\n{destination}", style="dim")
     if with_git:
         lines.append("\nRepositorio git inicializado con un primer commit.", style="cyan")
