@@ -1,0 +1,118 @@
+name: templates
+ 
+# Genera cada plantilla y ejecuta sus tests (o su build).
+# Solo se lanza cuando algo puede afectar a las plantillas,
+# una vez por semana y a mano desde la pestaña Actions.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/scaffold/templates/**"
+      - "src/scaffold/generator.py"
+      - ".github/workflows/templates.yml"
+  pull_request:
+    paths:
+      - "src/scaffold/templates/**"
+      - "src/scaffold/generator.py"
+      - ".github/workflows/templates.yml"
+  schedule:
+    - cron: "0 6 * * 1" # lunes a las 06:00 UTC
+  workflow_dispatch:
+ 
+jobs:
+  template:
+    name: ${{ matrix.template }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - template: python
+            toolchain: python
+            check: |
+              python -m pip install -e . --group dev
+              python -m pytest
+          - template: python-fastapi
+            toolchain: python
+            check: |
+              python -m pip install -e . --group dev
+              python -m pytest
+          - template: python-data
+            toolchain: python
+            check: |
+              python -m pip install -e . --group dev
+              python -m pytest
+          - template: node-express
+            toolchain: node
+            check: |
+              npm install
+              npm test
+          - template: react-vite
+            toolchain: node
+            check: |
+              npm install
+              npm test
+              npm run build
+          - template: angular
+            toolchain: node
+            check: |
+              npm install
+              npm test -- --watch=false
+              npm run build
+          - template: go
+            toolchain: go
+            check: |
+              go vet ./...
+              go test ./...
+          - template: java-spring
+            toolchain: java
+            check: mvn -B verify
+          - template: csharp-aspnet
+            toolchain: dotnet
+            check: dotnet build # sin tests: ver README
+ 
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+ 
+      # Python siempre hace falta: es el lenguaje del propio CLI.
+      - name: Instalar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+ 
+      - name: Instalar Node.js
+        if: matrix.toolchain == 'node'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+ 
+      - name: Instalar Go
+        if: matrix.toolchain == 'go'
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+ 
+      - name: Instalar Java
+        if: matrix.toolchain == 'java'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+ 
+      - name: Instalar .NET
+        if: matrix.toolchain == 'dotnet'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+ 
+      - name: Instalar scaffold
+        run: python -m pip install .
+ 
+      - name: Generar el proyecto
+        run: python -m scaffold new demo -t ${{ matrix.template }} -o "$RUNNER_TEMP"
+ 
+      - name: Compilar y ejecutar sus tests
+        working-directory: ${{ runner.temp }}/demo
+        run: ${{ matrix.check }}
+ 

@@ -13,6 +13,12 @@ npm install
 npm run dev
 ```
 
+## Tests
+
+```bash
+npm test
+```
+
 ## Compilar para producción
 
 ```bash

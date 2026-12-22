@@ -16,7 +16,7 @@
 
 ### Qué resuelve
 
-Empezar un proyecto implica repetir siempre los mismos pasos: estructura de carpetas, archivo de dependencias, `.gitignore`, un primer test, un README y `git init`. `scaffold` lo hace todo con un comando para 9 stacks habituales, y el proyecto generado ya arranca y pasa sus propios tests.
+Empezar un proyecto implica repetir siempre los mismos pasos: estructura de carpetas, archivo de dependencias, `.gitignore`, un primer test, un README y `git init`. `scaffold` lo hace todo con un comando para 9 stacks habituales, y el proyecto generado ya arranca y pasa sus propios tests (salvo la plantilla de C#, que de momento no incluye tests: solo se comprueba que compila).
 
 ```bash
 scaffold new mi-api -t python-fastapi --git
@@ -131,7 +131,7 @@ Cada capa sabe solo lo que necesita: `generator.py` nunca imprime, los comandos 
 
 ### What it solves
 
-Starting a project means repeating the same steps every time: folder layout, dependency file, `.gitignore`, a first test, a README, `git init`. `scaffold` does all of that in one command, for 9 common stacks, with a project that already runs and passes its own tests.
+Starting a project means repeating the same steps every time: folder layout, dependency file, `.gitignore`, a first test, a README, `git init`. `scaffold` does all of that in one command, for 9 common stacks, with a project that already runs and passes its own tests (except the C# template, which has no tests yet: it is only checked to build).
 
 ```bash
 scaffold new my-api -t python-fastapi --git
