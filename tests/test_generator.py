@@ -134,6 +134,7 @@ def test_plan_returns_relative_paths_with_substituted_content():
         "README.md",
         "pyproject.toml",
         "src/mi_api/__init__.py",
+        "tests/test_version.py",
     }
     assert "# mi-api" in files["README.md"]
 
