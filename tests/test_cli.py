@@ -94,3 +94,62 @@ def test_new_dry_run_warns_if_folder_exists(tmp_path, monkeypatch, capsys):
 
     assert main(["new", "mi-api", "--dry-run"]) == 0
     assert "ya existe" in capsys.readouterr().err
+
+
+def test_new_with_extras_creates_their_files(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+
+    assert main(["new", "mi-api", "-t", "python-fastapi", "--with", "docker,ci"]) == 0
+
+    project = tmp_path / "mi-api"
+    assert (project / "Dockerfile").is_file()
+    assert (project / ".github" / "workflows" / "ci.yml").is_file()
+    assert "docker, ci" in capsys.readouterr().out
+
+
+def test_with_can_be_repeated_and_ignores_duplicates(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+
+    args = ["new", "mi-api", "-t", "node-express", "--with", "docker", "--with", "ci,docker"]
+    assert main(args) == 0
+
+    assert (tmp_path / "mi-api" / "Dockerfile").is_file()
+    assert "docker, ci" in capsys.readouterr().out
+
+
+def test_unsupported_extra_warns_and_creates_project_without_it(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+
+    assert main(["new", "mi-api", "-t", "go", "--with", "docker"]) == 0
+
+    assert "no admite el extra 'docker'" in capsys.readouterr().err
+    assert (tmp_path / "mi-api" / "go.mod").is_file()
+    assert not (tmp_path / "mi-api" / "Dockerfile").exists()
+
+
+def test_unknown_extra_fails_and_creates_nothing(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+
+    assert main(["new", "mi-api", "--with", "dokcer"]) == 1
+
+    assert "el extra 'dokcer' no existe" in capsys.readouterr().err
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_dry_run_shows_extras_files(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+
+    assert main(["new", "mi-api", "-t", "python-fastapi", "--with", "docker", "--dry-run"]) == 0
+
+    output = capsys.readouterr().out
+    assert "Extras: docker" in output
+    assert "Dockerfile" in output
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_list_shows_extras(capsys):
+    assert main(["list"]) == 0
+
+    output = capsys.readouterr().out
+    assert "Extras (--with)" in output
+    assert "docker" in output

@@ -46,6 +46,14 @@ def ask_template(templates: list[generator.TemplateInfo], default: str) -> str:
     return _answer(questionary.select("Plantilla:", choices=choices, default=default))
 
 
+def ask_extras(extras: list[generator.ExtraInfo]) -> list[str]:
+    """Lista de casillas (espacio marca, Enter confirma). Ninguna = sin extras."""
+    choices = [
+        questionary.Choice(title=e.name, value=e.name, description=e.description) for e in extras
+    ]
+    return _answer(questionary.checkbox("Extras (opcional):", choices=choices))
+
+
 def ask_output() -> Path:
     """Pide la carpeta donde crear el proyecto (Tab autocompleta rutas)."""
 

@@ -8,7 +8,7 @@ Set Shell "bash"
 Set FontFamily "JetBrains Mono"
 Set FontSize 16
 Set Width 1100
-Set Height 460
+Set Height 640
 Set Padding 20
 Set Theme "Catppuccin Mocha"
 Set TypingSpeed 45ms
@@ -19,37 +19,37 @@ Type "rm -rf /tmp/demo && mkdir /tmp/demo && cd /tmp/demo && export PS1='$ ' GIT
 Enter
 Show
 
-# 1. Plantillas disponibles
+# 1. Plantillas y extras disponibles
 Type "scaffold list"
 Sleep 300ms
 Enter
-Sleep 3s
+Sleep 7s
 Hide
 Type "clear"
 Enter
 Show
 
-# 2. Vista previa sin tocar el disco
-Type "scaffold new mi-api -t python-fastapi --dry-run"
+# 2. Vista previa con extras, sin tocar el disco
+Type "scaffold new mi-api -t python-fastapi --with docker,ci --dry-run"
 Sleep 300ms
 Enter
-Sleep 3s
+Sleep 7s
 Hide
 Type "clear"
 Enter
 Show
 
-# 3. Generarlo de verdad, con repositorio git
-Type "scaffold new mi-api -t python-fastapi --git"
+# 3. Generarlo de verdad, con extras y repositorio git
+Type "scaffold new mi-api -t python-fastapi --with docker,ci --git"
 Sleep 300ms
 Enter
-Sleep 3s
+Sleep 6s
 Hide
 Type "clear"
 Enter
 Show
 
-# 4. Modo interactivo
+# 4. Modo interactivo: nombre, plantilla (node-express) y extras con casillas
 Type "scaffold new"
 Sleep 300ms
 Enter
@@ -58,11 +58,19 @@ Type "mi-web"
 Sleep 400ms
 Enter
 Sleep 800ms
-Down@400ms 3
+Up@400ms 1
+Sleep 600ms
+Enter
+Sleep 800ms
+Space
+Sleep 500ms
+Down
+Sleep 400ms
+Space
 Sleep 600ms
 Enter
 Sleep 800ms
 Enter
 Sleep 800ms
 Enter
-Sleep 4s
+Sleep 7s

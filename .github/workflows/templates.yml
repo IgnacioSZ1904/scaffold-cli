@@ -1,6 +1,7 @@
 name: templates
  
 # Genera cada plantilla y ejecuta sus tests (o su build).
+# El job `extras` genera los proyectos con --with docker,ci y prueba la imagen.
 # Solo se lanza cuando algo puede afectar a las plantillas,
 # una vez por semana y a mano desde la pestaña Actions.
 on:
@@ -9,11 +10,13 @@ on:
     paths:
       - "src/scaffold/templates/**"
       - "src/scaffold/generator.py"
+      - "src/scaffold/extras/**"
       - ".github/workflows/templates.yml"
   pull_request:
     paths:
       - "src/scaffold/templates/**"
       - "src/scaffold/generator.py"
+      - "src/scaffold/extras/**"
       - ".github/workflows/templates.yml"
   schedule:
     - cron: "0 6 * * 1" # lunes a las 06:00 UTC
@@ -115,4 +118,53 @@ jobs:
       - name: Compilar y ejecutar sus tests
         working-directory: ${{ runner.temp }}/demo
         run: ${{ matrix.check }}
+ 
+ 
+  extras:
+    name: ${{ matrix.template }} + docker,ci
+    runs-on: ubuntu-latest # ya trae Docker instalado
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - template: python-fastapi
+            port: 8000
+          - template: node-express
+            port: 3000
+ 
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+ 
+      - name: Instalar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+ 
+      - name: Instalar scaffold
+        run: python -m pip install .
+ 
+      - name: Generar el proyecto con extras
+        run: python -m scaffold new demo -t ${{ matrix.template }} --with docker,ci -o "$RUNNER_TEMP"
+ 
+      - name: Comprobar que el workflow generado es YAML válido
+        working-directory: ${{ runner.temp }}/demo
+        run: |
+          python -m pip install pyyaml
+          python -c "import yaml; yaml.safe_load(open('.github/workflows/ci.yml'))"
+ 
+      - name: Construir la imagen
+        working-directory: ${{ runner.temp }}/demo
+        run: docker build -t demo .
+ 
+      - name: Arrancar el contenedor y llamar a /health
+        run: |
+          docker run -d --name demo -p ${{ matrix.port }}:${{ matrix.port }} demo
+          # Reintenta durante ~30 s mientras arranca el servidor
+          curl --silent --show-error --fail --retry 15 --retry-delay 2 --retry-all-errors \
+            http://localhost:${{ matrix.port }}/health
+ 
+      - name: Logs del contenedor si algo falla
+        if: failure()
+        run: docker logs demo
  

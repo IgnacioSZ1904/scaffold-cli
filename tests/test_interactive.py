@@ -18,8 +18,9 @@ def terminal(monkeypatch):
     monkeypatch.setattr("sys.stdin.isatty", lambda: True)
 
 
-def fake_answers(monkeypatch, name="mi-api", template="go", git=False, output="."):
+def fake_answers(monkeypatch, name="mi-api", template="go", git=False, output=".", extras=()):
     monkeypatch.setattr(prompts, "ask_name", lambda: name)
+    monkeypatch.setattr(prompts, "ask_extras", lambda supported: list(extras))
     monkeypatch.setattr(prompts, "ask_output", lambda: Path(output))
     monkeypatch.setattr(prompts, "ask_template", lambda templates, default: template)
     monkeypatch.setattr(prompts, "ask_git", lambda: git)
@@ -92,3 +93,28 @@ def test_output_given_by_flag_is_not_asked(tmp_path, monkeypatch, terminal):
 
     assert main(["new", "-o", str(tmp_path / "otra")]) == 0
     assert (tmp_path / "otra" / "mi-api").is_dir()
+
+
+def test_asks_extras_when_template_supports_them(tmp_path, monkeypatch, terminal):
+    monkeypatch.chdir(tmp_path)
+    fake_answers(monkeypatch, template="python-fastapi")
+    offered = []
+    monkeypatch.setattr(
+        prompts, "ask_extras", lambda supported: offered.extend(supported) or ["docker"]
+    )
+
+    assert main(["new"]) == 0
+    assert [e.name for e in offered] == ["ci", "docker"]
+    assert (tmp_path / "mi-api" / "Dockerfile").is_file()
+
+
+def test_extras_are_not_asked_if_template_supports_none(tmp_path, monkeypatch, terminal):
+    monkeypatch.chdir(tmp_path)
+    fake_answers(monkeypatch, template="go")
+
+    def fail(supported):
+        raise AssertionError("no debería preguntar extras")
+
+    monkeypatch.setattr(prompts, "ask_extras", fail)
+
+    assert main(["new"]) == 0
